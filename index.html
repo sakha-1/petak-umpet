@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><script>
 /* Updater. Naikkan PU_VER tiap rilis: 1.11 -> 1.12 -> 1.13 */
-window.PU_VER="1.12";
+window.PU_VER="1.13";
 window.PU_URL="https://sakha-1.github.io/petak-umpet/";
 window.puCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){try{
@@ -15,7 +15,7 @@ window.puCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var
  s.setItem('pu_boot',v);
  document.write(h+'<style>plaintext{display:none}</style><plaintext>');
 }catch(e){}})();
-</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Petak Umpet</title><meta name="claude:search" content="Game 3D petak umpet: karakter chibi di rumah dua lantai berperabot dan halaman luas. Di awal pilih ekspresi, baju, celana, dan rambut, lalu jalan, lari, lompat, joget, dan sembunyi.">
+</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Petak Umpet</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070b22"><meta name="claude:search" content="Game 3D petak umpet: karakter chibi di rumah dua lantai berperabot dan halaman luas. Di awal pilih ekspresi, baju, celana, dan rambut, lalu jalan, lari, lompat, joget, dan sembunyi.">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#a9cbe8;font-family:system-ui,sans-serif}canvas{display:block;touch-action:none}#j,#k{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px))}#j{left:18px;width:120px;height:120px;border-radius:50%;background:#0004;touch-action:none}#n{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffd;pointer-events:none}#k{right:16px;display:grid;gap:10px}button{width:84px;padding:16px 0;border:0;border-radius:40px;background:#1f2c4dcc;color:#fff;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}button.on{background:#f4711f}#w{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}#w.p{left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}#k{grid-template-columns:1fr 1fr 1fr;direction:rtl}button{padding:14px 0}#f{position:absolute;top:8px;left:12px;color:#fff;text-shadow:0 1px 3px #000}#k{display:flex;align-items:flex-end;gap:14px;direction:ltr}#k button{width:64px;height:64px;padding:0;border-radius:50%}#k .besar{width:86px;height:86px}
 #l{position:fixed;left:52px;bottom:calc(170px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;background:#0006;display:none;place-items:center;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none}#l.tampil{display:grid}#l.on{background:#f4711f;box-shadow:0 0 0 4px #fff9}
 #l{display:grid;left:46px;width:64px;height:64px;bottom:calc(164px + env(safe-area-inset-bottom,0px));color:#fff;font-size:15px;font-weight:600}#s{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:none;padding:6px 14px;border-radius:20px;background:#2f7a52;color:#fff;font-weight:600}
@@ -40,6 +40,7 @@ window.puCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var
 #rm .kode{font-size:36px;letter-spacing:8px;line-height:1.1}
 #rm .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%}#rm .pad button{height:36px;font-size:18px;background:#e7ebf5;color:#1f2c4d}#rm .pad .utama{background:#f4711f;color:#fff}
 #rb{position:absolute;top:30px;left:12px;width:auto;padding:6px 12px;font-size:12px;background:#2f7a52;display:none;z-index:6}
+@media(orientation:portrait){#puup{left:calc(100vw - 12px)!important;top:50%!important;transform-origin:0 0;transform:rotate(90deg) translateX(-50%)!important}}
 #atas{gap:6px!important}#atas button{width:52px}</style></head><body><div id="muat"><style>
 #muat{position:fixed;inset:0;z-index:20;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#070b22,#1d2a5c 55%,#4a3a6e);color:#fff;font-weight:700;text-align:center;transition:opacity .4s}
 #muat .aw{position:absolute;left:0;width:90px;height:26px;border-radius:30px;background:#fff2;box-shadow:26px -12px 0 3px #fff2;animation:awan 14s linear infinite}
@@ -1010,6 +1011,8 @@ set(95,'Hampir siap…');await jeda();window.hangat=1;await jeda();await jeda();
 var CUR=window.PU_VER,URL_=window.PU_URL,hosted=location.href.indexOf(URL_)===0,busy=false,last=0,nanti='';
 function banner(nv){
  if(nanti===nv||document.getElementById('puup'))return;
+ /* tunggu sampai sudah masuk game */
+ if(document.getElementById('muat')){setTimeout(function(){banner(nv)},500);return}
  var d=document.createElement('div');d.id='puup';
  d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483000;background:#1f2c4d;color:#fff;border-radius:18px;padding:14px;width:min(86vw,320px);text-align:center;font:600 15px system-ui,sans-serif;box-shadow:0 8px 30px #0008';
  d.textContent='Update v'+nv+' tersedia (sekarang v'+CUR+')';
