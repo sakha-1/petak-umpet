@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><script>
-/* Updater. Naikkan PU_VER tiap rilis: 1.11 -> 1.12 -> 1.13 */
-window.PU_VER="1.13";
+/* Updater. Naikkan PU_VER tiap rilis: 1.11 -> 1.12 -> 1.13 -> 1.14 */
+window.PU_VER="1.14";
 window.PU_URL="https://sakha-1.github.io/petak-umpet/";
 window.puCmp=function(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0};
 (function(){try{
@@ -1008,34 +1008,84 @@ set=(p,t)=>{if(!g('muat'))return;g('mi').style.transform=`scaleX(${p/100})`;g('m
 for(const x of document.querySelectorAll('script[type="text/game"]')){set(+x.dataset.p,x.dataset.k);await jeda();if(window.gagal)return;const n=document.createElement('script');n.textContent=x.textContent;document.body.append(n)}
 set(95,'Hampir siap…');await jeda();window.hangat=1;await jeda();await jeda();window.hangat=0;set(100,'Siap!');setTimeout(()=>{window.hangat=1;const m=g('muat');if(m){m.style.opacity=0;setTimeout(()=>m.remove(),450)}},600)})()</script><script>
 (function(){
-var CUR=window.PU_VER,URL_=window.PU_URL,hosted=location.href.indexOf(URL_)===0,busy=false,last=0,nanti='';
+var CUR=window.PU_VER,URL_=window.PU_URL;
+var hosted=location.href.indexOf(URL_)===0,busy=false,last=0,nanti='';
+
+/* Bersihkan penanda percobaan setelah versi tujuan benar-benar terbuka.
+   Kalau versi belum berubah, hapus penanda agar update bisa ditawarkan lagi. */
+try{
+ var dicoba=sessionStorage.getItem('pu_try');
+ if(dicoba){
+  if(window.puCmp(CUR,dicoba)>=0)sessionStorage.removeItem('pu_try');
+  else sessionStorage.removeItem('pu_try');
+ }
+}catch(e){}
+
 function banner(nv){
  if(nanti===nv||document.getElementById('puup'))return;
- /* tunggu sampai sudah masuk game */
+ /* Jangan menutupi layar loading. */
  if(document.getElementById('muat')){setTimeout(function(){banner(nv)},500);return}
  var d=document.createElement('div');d.id='puup';
  d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483000;background:#1f2c4d;color:#fff;border-radius:18px;padding:14px;width:min(86vw,320px);text-align:center;font:600 15px system-ui,sans-serif;box-shadow:0 8px 30px #0008';
  d.textContent='Update v'+nv+' tersedia (sekarang v'+CUR+')';
  var r=document.createElement('div');r.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:10px';
- [['Update',function(){if(hosted){try{sessionStorage.setItem('pu_try',nv)}catch(e){}location.replace(URL_+'?v='+nv+'&t='+Date.now())}else location.reload()}],['Nanti',function(){nanti=nv;d.remove()}]].forEach(function(a){
-  var b=document.createElement('button');b.textContent=a[0];b.style.cssText='width:110px;padding:11px 0;background:'+(a[0]==='Update'?'#f4711f':'#47516b');b.onclick=a[1];r.appendChild(b)});
+ [['Update',function(b){
+   b.disabled=true;b.textContent='Memperbarui…';
+   if(hosted){
+    try{sessionStorage.setItem('pu_try',nv)}catch(e){}
+    /* Query unik membantu meminta dokumen terbaru, bukan salinan cache lama. */
+    location.replace(URL_+'?pu_update='+encodeURIComponent(nv)+'&t='+Date.now());
+   }else{
+    /* Versi dan HTML sudah disimpan di localStorage oleh cek().
+       Reload menjalankan bootstrap lokal yang memasang HTML baru. */
+    try{
+     if(localStorage.getItem('pu_ver')!==nv||!localStorage.getItem('pu_html'))throw new Error('Data update belum tersimpan');
+     location.reload();
+    }catch(e){b.disabled=false;b.textContent='Coba lagi';}
+   }
+ }],['Nanti',function(){nanti=nv;d.remove()}]].forEach(function(a){
+  var b=document.createElement('button');b.textContent=a[0];
+  b.style.cssText='width:110px;padding:11px 0;border:0;border-radius:12px;color:#fff;font-weight:700;background:'+(a[0]==='Update'?'#f4711f':'#47516b');
+  b.onclick=function(){a[1](b)};r.appendChild(b);
+ });
  d.appendChild(r);document.body.appendChild(d);
 }
+
 async function cek(){
  if(busy)return;busy=true;last=Date.now();
  try{
-  var res=await fetch(URL_+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;
+  var res=await fetch(URL_+'?pu_check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+  if(!res.ok)return;
   var h=await res.text(),m=/PU_VER\s*=\s*["']([\d.]+)["']/.exec(h);
-  if(!m||h.length<50000||h.indexOf('</html>')<0||window.puCmp(m[1],CUR)<=0)return;
-  if(hosted){try{if(sessionStorage.getItem('pu_try')===m[1])return}catch(e){}}
-  else{try{localStorage.setItem('pu_html',h);localStorage.setItem('pu_ver',m[1])}catch(e){localStorage.removeItem('pu_html');localStorage.removeItem('pu_ver');return}}
+  /* Tolak respons yang bukan dokumen game lengkap. */
+  if(!m||h.length<50000||!/<\/html\s*>/i.test(h)||window.puCmp(m[1],CUR)<=0)return;
+  if(!hosted){
+   try{
+    localStorage.setItem('pu_html',h);
+    localStorage.setItem('pu_ver',m[1]);
+   }catch(e){
+    try{localStorage.removeItem('pu_html');localStorage.removeItem('pu_ver')}catch(x){}
+    return;
+   }
+  }
   banner(m[1]);
- }catch(e){}finally{busy=false}
+ }catch(e){}
+ finally{busy=false}
 }
-/* versi baru dianggap sehat hanya kalau loading selesai tanpa error */
-var sehat=setInterval(function(){if(window.gagal)return clearInterval(sehat);if(!document.getElementById('muat')){clearInterval(sehat);try{localStorage.removeItem('pu_boot')}catch(e){}}},2000);
-setTimeout(cek,3000);setInterval(cek,600000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>60000)cek()});
+
+/* Hapus penanda bootstrap setelah loading selesai. */
+var sehat=setInterval(function(){
+ if(window.gagal){clearInterval(sehat);return}
+ if(!document.getElementById('muat')){
+  clearInterval(sehat);
+  try{localStorage.removeItem('pu_boot')}catch(e){}
+ }
+},2000);
+setTimeout(cek,3000);
+setInterval(cek,600000);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden&&Date.now()-last>60000)cek();
+});
 })();
 </script>
 </body></html>
